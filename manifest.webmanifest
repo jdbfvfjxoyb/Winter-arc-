@@ -1,0 +1,18 @@
+{
+  "name": "Winter Arc – Personal OS",
+  "short_name": "Winter Arc",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d1015",
+  "theme_color": "#101318",
+  "description": "Dein persönliches Dashboard für Alltag, Gewohnheiten und Training.",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
