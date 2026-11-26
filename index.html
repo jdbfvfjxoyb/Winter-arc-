@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101318"><meta name="description" content="Dein persönliches Winter Arc Dashboard">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<title>Winter Arc · Personal OS</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1015;--panel:#171c24;--panel2:#202733;--line:#303a48;--txt:#f1f4f8;--muted:#a6b0bf;--green:#9bcba3;--gold:#d9c17f;--red:#d68c8c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#26313d 0,#0d1015 55%);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:18px 14px 48px}.top{display:flex;justify-content:space-between;align-items:center;padding:12px 4px 20px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--green);font-weight:800}.top h1{margin:5px 0 0;font-size:27px;letter-spacing:.5px}.date{color:var(--muted);font-size:13px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:13px}nav button{padding:10px 4px;font-size:12px}
+button,.tab{border:1px solid var(--line);background:var(--panel2);color:var(--txt);border-radius:12px;padding:11px 13px;font:inherit;font-weight:650;cursor:pointer}
+button.active,.primary{background:var(--green);color:#101710;border-color:var(--green)}
+.panel{background:rgba(23,28,36,.97);border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:15px 0 8px}.muted,.hint{color:var(--muted);font-size:12px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#10151c;border:1px solid var(--line);border-radius:13px;padding:12px}.stat b{font-size:23px;display:block}.bar{height:8px;background:#303a48;border-radius:9px;overflow:hidden;margin:9px 0}.bar>i{display:block;height:100%;background:var(--green);width:0}
+.row{display:flex;align-items:center;gap:9px}.between{justify-content:space-between}.grow{flex:1;min-width:0}
+.task{display:flex;align-items:flex-start;gap:10px;border-top:1px solid var(--line);padding:11px 0}.task:first-of-type{border-top:0}.task input{width:20px;height:20px;accent-color:#8bc89a;flex-shrink:0}.task label{flex:1}.task strong{display:block}.task small{display:block;color:var(--muted);margin-top:2px}
+input,select,textarea{width:100%;min-width:0;background:#10151c;border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:11px;font:inherit}input[type=checkbox],input[type=radio]{width:auto}input[type=number]{max-width:110px}textarea{min-height:72px;resize:vertical}
+form.inline{display:flex;gap:8px}form.inline input{flex:1}
+.item{display:flex;align-items:center;gap:9px;padding:9px 0;border-top:1px solid var(--line)}.item input{width:auto}.item span{flex:1;overflow-wrap:anywhere}.item.done span{text-decoration:line-through;color:var(--muted)}
+.entry{padding:10px 0;border-top:1px solid var(--line)}.entry:first-of-type{border-top:0}
+.hidden{display:none!important}.pill{font-size:11px;color:var(--gold);border:1px solid #5b523a;border-radius:99px;padding:4px 8px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{padding:9px 2px;text-align:center;font-size:11px}.day b{display:block;font-size:15px;margin-top:4px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px 4px}
+@media(min-width:600px){main{padding-top:26px}.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body><main>
+<header class="top"><div><div class="eyebrow">PERSONAL OS · SEASON 2026/27</div><h1>WINTER ARC</h1><div class="date" id="todayLabel"></div></div><span class="pill">YOUR SYSTEM</span></header>
+<nav>
+<button class="active" data-tab="home">Heute</button><button data-tab="calendar">Kalender</button><button data-tab="training">Training</button><button data-tab="settings">Einstellungen</button>
+</nav>
+<section id="home">
+<div class="grid">
+ <div class="stat"><span class="muted">Erledigt</span><b id="doneCount">0/0</b><span class="muted">Tages-Checks</span></div>
+ <div class="stat"><span class="muted">Trinken</span><b id="waterCount">0</b><span class="muted">Gläser / Einheiten</span></div>
+ <div class="stat"><span class="muted">Bewegung</span><b id="moveCount">0 min</b><span class="muted">heute</span></div>
+ <div class="stat"><span class="muted">XP heute</span><b id="xpCount">0</b><span class="muted">für deine Konstanz</span></div>
+</div>
+<div class="panel"><div class="row between"><h2>Dein Tagesfortschritt</h2><span class="muted" id="percent">0%</span></div><div class="bar"><i id="progress"></i></div><div class="hint">Ein Haken ist ein kleiner Schritt. Erholung zählt genauso wie Training.</div></div>
+<div class="panel"><h2>Deine täglichen Checks</h2><div id="checks"></div><div class="row" style="margin-top:10px"><button id="resetDay">Neuen Tag starten</button><span class="hint">Tagesdaten bleiben im Verlauf gespeichert.</span></div></div>
+<div class="panel"><div class="row between"><h2>Trink-Tracker</h2><span class="pill" id="waterGoalLabel">Ziel: 6 Gläser</span></div><div class="row"><button id="waterMinus">−</button><div class="grow"><div class="big" style="font-size:22px;text-align:center" id="waterText">0 Gläser</div><div class="bar"><i id="waterBar"></i></div></div><button class="primary" id="waterPlus">+ Glas</button></div><p class="hint">Das Ziel ist eine freundliche Erinnerung, keine starre Vorgabe. Trink regelmäßig und orientiere dich an Durst und Alltag.</p></div>
+<div class="panel"><div class="row between"><h2>Eigene To-dos</h2><span class="muted">für heute</span></div><form class="inline" id="todoForm"><input id="todoInput" maxlength="100" placeholder="Was steht heute an?"><button class="primary">＋</button></form><div id="todos"></div></div>
+<div class="panel"><h2>Check-in: Wie geht's dir?</h2><div class="grid"><label class="hint">Energie<select id="energy"><option value="">Auswählen</option><option> niedrig</option><option> mittel</option><option> hoch</option></select></label><label class="hint">Stimmung<select id="mood"><option value="">Auswählen</option><option> nicht so gut</option><option> okay</option><option> gut</option></select></label></div><label class="hint" style="display:block;margin-top:12px">Notiz<textarea id="dailyNote" placeholder="Was lief gut? Was möchtest du morgen angehen?"></textarea></label></div>
+</section>
+<section id="calendar" class="hidden">
+<div class="panel"><h2>Kalender & Zeitplan</h2><p class="hint">Trage Termine, Schulaufgaben, Training oder Erinnerungen ein.</p><form id="eventForm">
+<label class="hint">Titel<input id="eventTitle" required maxlength="90" placeholder="z. B. Mathe lernen"></label>
+<div class="grid" style="margin:9px 0"><label class="hint">Datum<input id="eventDate" type="date" required></label><label class="hint">Uhrzeit<input id="eventTime" type="time"></label></div>
+<label class="hint">Kategorie<select id="eventType"><option>Allgemein</option><option>Schule</option><option>Training</option><option>Freizeit</option><option>Erinnerung</option></select></label>
+<button class="primary" style="margin-top:10px">Termin hinzufügen</button></form></div>
+<div class="panel"><h2>Deine Termine</h2><div id="events"></div></div>
+</section>
+<section id="training" class="hidden">
+<div class="panel"><h2>Trainingsplan</h2><p class="hint">Plane Training und Ruhetage. Passe die Belastung an deine Energie und Erholung an.</p><form id="workoutForm">
+<label class="hint">Training / Einheit<input id="workoutName" required maxlength="80" placeholder="z. B. Oberkörper"></label>
+<div class="grid" style="margin:9px 0"><label class="hint">Tag<select id="workoutDay"><option>Montag</option><option>Dienstag</option><option>Mittwoch</option><option>Donnerstag</option><option>Freitag</option><option>Samstag</option><option>Sonntag</option></select></label><label class="hint">Dauer (Min.)<input id="workoutDuration" type="number" min="10" max="180" value="45"></label></div>
+<label class="hint">Notizen / Übungen<textarea id="workoutNotes" placeholder="Übungen, Sätze oder Hinweise …"></textarea></label><button class="primary" style="margin-top:10px">Einheit speichern</button></form></div>
+<div class="panel"><h2>Wochenübersicht</h2><div id="workouts"></div></div>
+<div class="panel"><h2>Fitness-Check-in</h2><p class="hint">Verfolge Fähigkeiten und Wohlbefinden statt täglicher Körper- oder Gewichtsvergleiche.</p><form id="fitnessForm"><label class="hint">Was möchtest du festhalten?<select id="fitnessType"><option>Kraft / Übung</option><option>Ausdauer</option><option>Beweglichkeit</option><option>Erholung / Energie</option></select></label><label class="hint">Deine Notiz<input id="fitnessValue" maxlength="140" placeholder="z. B. Technik fühlte sich stabil an"></label><button class="primary" style="margin-top:10px">Check-in speichern</button></form><div id="fitnessLog"></div></div>
+</section>
+<section id="settings" class="hidden">
+<div class="panel"><h2>Deine Einstellungen</h2><label class="hint">Dein Tagesziel für Trink-Erinnerungen (Gläser)<input id="waterGoal" type="number" min="1" max="20"></label><p class="hint">Nur ein grober Reminder – kein medizinisches Trinkziel.</p><h3>Tägliche Checkliste anpassen</h3><div id="settingsChecks"></div><form class="inline" id="addCheckForm"><input id="newCheck" maxlength="60" placeholder="Neuen täglichen Check hinzufügen"><button class="primary">＋</button></form></div>
+<div class="panel"><h2>Daten & Privatsphäre</h2><p class="hint">Deine Einträge werden lokal in diesem Browser auf diesem Gerät gespeichert. Es gibt kein Benutzerkonto und keine automatische Cloud-Synchronisierung.</p><button id="exportData">Daten exportieren</button> <button id="deleteData">Alle Daten löschen</button></div>
+</section>
+<footer>WINTER ARC · Konstanz statt Perfektion · Deine Daten bleiben auf deinem Gerät</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const defaults=[{name:'Morgenroutine',desc:'Ruhig in den Tag starten',xp:10},{name:'Bewegung',desc:'Spaziergang, Fahrrad oder aktive Pause',xp:15},{name:'Training oder Erholung',desc:'Geplante Einheit oder bewusste Erholung',xp:15},{name:'Regelmäßig & ausgewogen essen',desc:'Mahlzeiten nicht auslassen',xp:15},{name:'Regelmäßig trinken',desc:'Über den Tag verteilt',xp:10},{name:'Schlafroutine',desc:'Zeit zum Runterfahren einplanen',xp:15}];
+let data={};try{data=JSON.parse(localStorage.getItem('winterArcOS')||'{}')}catch(e){}
+data.days=data.days||{};data.checks=data.checks||defaults;data.events=data.events||[];data.workouts=data.workouts||[];data.fitness=data.fitness||[];data.waterGoal=data.waterGoal||6;
+const day=()=>{if(!data.days[today()])data.days[today()]={checks:[],water:0,todos:[],energy:'',mood:'',note:''};return data.days[today()]};
+const save=()=>localStorage.setItem('winterArcOS',JSON.stringify(data));
+$('todayLabel').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));['home','calendar','training','settings'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));render()});
+function renderChecks(){let d=day();$('checks').innerHTML='';data.checks.forEach((c,i)=>{let row=document.createElement('div');row.className='task';let cb=document.createElement('input');cb.type='checkbox';cb.checked=d.checks.includes(i);cb.onchange=()=>{d.checks=cb.checked?[...d.checks,i]:d.checks.filter(x=>x!==i);save();render()};let lab=document.createElement('label');let strong=document.createElement('strong');strong.textContent=c.name;let small=document.createElement('small');small.textContent=c.desc||'';lab.append(strong,small);row.append(cb,lab);$('checks').append(row)})}
+function renderTodos(){let d=day();$('todos').innerHTML='';d.todos.forEach((t,i)=>{let row=document.createElement('div');row.className='item'+(t.done?' done':'');let cb=document.createElement('input');cb.type='checkbox';cb.checked=t.done;cb.onchange=()=>{t.done=cb.checked;save();renderTodos()};let s=document.createElement('span');s.textContent=t.text;let del=document.createElement('button');del.textContent='×';del.onclick=()=>{d.todos.splice(i,1);save();renderTodos()};row.append(cb,s,del);$('todos').append(row)})}
+function renderEvents(){let list=[...data.events].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));$('events').innerHTML='';if(!list.length){$('events').textContent='Noch keine Termine eingetragen.';return}list.forEach((e,i)=>{let row=document.createElement('div');row.className='entry';row.innerHTML='';let title=document.createElement('b');title.textContent=e.title;let info=document.createElement('div');info.className='hint';info.textContent=new Date(e.date+'T12:00:00').toLocaleDateString('de-DE')+' · '+(e.time||'ohne Uhrzeit')+' · '+e.type;let del=document.createElement('button');del.textContent='Löschen';del.style.marginTop='7px';del.onclick=()=>{data.events.splice(i,1);save();renderEvents()};row.append(title,info,del);$('events').append(row)})}
+function renderWorkouts(){let days=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];$('workouts').innerHTML='';days.forEach(dayName=>{let heading=document.createElement('h3');heading.textContent=dayName;$('workouts').append(heading);let items=data.workouts.filter(w=>w.day===dayName);if(!items.length){let p=document.createElement('div');p.className='hint';p.textContent='Kein Training geplant / Erholung möglich';$('workouts').append(p)}items.forEach(w=>{let div=document.createElement('div');div.className='entry';let b=document.createElement('b');b.textContent=w.name+' · '+w.duration+' min';let p=document.createElement('div');p.className='hint';p.textContent=w.notes||'';let del=document.createElement('button');del.textContent='Löschen';del.style.marginTop='6px';del.onclick=()=>{data.workouts=data.workouts.filter(x=>x!==w);save();renderWorkouts()};div.append(b,p,del);$('workouts').append(div)})})}
+function renderFitness(){ $('fitnessLog').innerHTML='';data.fitness.slice().reverse().forEach(f=>{let p=document.createElement('div');p.className='entry';let b=document.createElement('b');b.textContent=f.type;let s=document.createElement('div');s.className='hint';s.textContent=f.date+' · '+f.value;p.append(b,s);$('fitnessLog').append(p)})}
+function renderSettings(){ $('waterGoal').value=data.waterGoal;$('settingsChecks').innerHTML='';data.checks.forEach((c,i)=>{let row=document.createElement('div');row.className='item';let s=document.createElement('span');s.textContent=c.name;let del=document.createElement('button');del.textContent='Entfernen';del.onclick=()=>{data.checks.splice(i,1);Object.values(data.days).forEach(d=>d.checks=d.checks.filter(x=>x!==i).map(x=>x>i?x-1:x));save();renderSettings();render()};row.append(s,del);$('settingsChecks').append(row)})}
+function render(){let d=day(),done=d.checks.length,total=data.checks.length,xp=data.checks.reduce((s,c,i)=>s+(d.checks.includes(i)?(c.xp||10):0),0);$('doneCount').textContent=done+'/'+total;$('xpCount').textContent=xp;$('percent').textContent=(total?Math.round(done/total*100):0)+'%';$('progress').style.width=(total?done/total*100:0)+'%';$('waterCount').textContent=d.water;$('waterText').textContent=d.water+' Gläser';$('waterGoalLabel').textContent='Ziel: '+data.waterGoal+' Gläser';$('waterBar').style.width=Math.min(100,d.water/data.waterGoal*100)+'%';$('moveCount').textContent=(d.move||0)+' min';$('energy').value=d.energy;$('mood').value=d.mood;$('dailyNote').value=d.note;renderChecks();renderTodos();renderEvents();renderWorkouts();renderFitness();renderSettings()}
+$('waterPlus').onclick=()=>{day().water++;save();render()};$('waterMinus').onclick=()=>{day().water=Math.max(0,day().water-1);save();render()};
+$('todoForm').onsubmit=e=>{e.preventDefault();let v=$('todoInput').value.trim();if(v){day().todos.push({text:v,done:false});$('todoInput').value='';save();renderTodos()}};
+$('energy').onchange=()=>{day().energy=$('energy').value;save()};$('mood').onchange=()=>{day().mood=$('mood').value;save()};$('dailyNote').oninput=()=>{day().note=$('dailyNote').value;save()};
+$('resetDay').onclick=()=>{if(confirm('Nur die heutigen Häkchen zurücksetzen?')){day().checks=[];save();render()}};
+$('eventDate').value=today();$('eventForm').onsubmit=e=>{e.preventDefault();data.events.push({title:$('eventTitle').value.trim(),date:$('eventDate').value,time:$('eventTime').value,type:$('eventType').value});e.target.reset();$('eventDate').value=today();save();renderEvents()};
+$('workoutForm').onsubmit=e=>{e.preventDefault();data.workouts.push({name:$('workoutName').value.trim(),day:$('workoutDay').value,duration:Number($('workoutDuration').value),notes:$('workoutNotes').value});e.target.reset();$('workoutDuration').value=45;save();renderWorkouts()};
+$('fitnessForm').onsubmit=e=>{e.preventDefault();if($('fitnessValue').value.trim()){data.fitness.push({type:$('fitnessType').value,value:$('fitnessValue').value.trim(),date:today()});$('fitnessValue').value='';save();renderFitness()}};
+$('waterGoal').onchange=()=>{data.waterGoal=Math.max(1,Math.min(20,Number($('waterGoal').value)||6));save();render()};
+$('addCheckForm').onsubmit=e=>{e.preventDefault();let v=$('newCheck').value.trim();if(v){data.checks.push({name:v,desc:'',xp:10});$('newCheck').value='';save();render()}};
+$('exportData').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='winter-arc-backup.json';a.click();URL.revokeObjectURL(url)};
+$('deleteData').onclick=()=>{if(confirm('Wirklich alle gespeicherten App-Daten löschen?')){localStorage.removeItem('winterArcOS');location.reload()}};
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});\n</script></body></html>
